@@ -1,0 +1,207 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1260 520" width="1260" height="520" role="img" aria-label="ipkvm-computer-use Architecture Diagram">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#eef2f7"/>
+    </linearGradient>
+    <linearGradient id="accentBlue" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#2563eb"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+    <linearGradient id="accentTeal" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0d9488"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+    <linearGradient id="accentAmber" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#d97706"/>
+      <stop offset="100%" stop-color="#ea580c"/>
+    </linearGradient>
+    <filter id="shadow" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="3" stdDeviation="6" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arrowTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0d9488"/>
+    </marker>
+    <style>
+      .title { font: 700 20px "Noto Sans", "DejaVu Sans", -apple-system, sans-serif; fill: #0f172a; }
+      .subtitle { font: 400 12.5px "Noto Sans", "DejaVu Sans", -apple-system, sans-serif; fill: #475569; }
+      .zone { font: 700 11px "Noto Sans", "DejaVu Sans", sans-serif; fill: #64748b; letter-spacing: 0.08em; }
+      .cardTitle { font: 700 13px "Noto Sans", "DejaVu Sans", sans-serif; fill: #0f172a; }
+      .cardSub { font: 400 11px "Noto Sans", "DejaVu Sans", sans-serif; fill: #475569; }
+      .mono { font: 600 10.5px "DejaVu Sans Mono", "Liberation Mono", monospace; fill: #1e293b; }
+      .pillText { font: 600 10px "Noto Sans", "DejaVu Sans", sans-serif; fill: #ffffff; }
+      .edgeLabel { font: 600 10.5px "Noto Sans", "DejaVu Sans", sans-serif; fill: #334155; }
+    </style>
+  </defs>
+
+  <!-- Canvas background -->
+  <rect x="0" y="0" width="1260" height="520" rx="16" fill="url(#bg)"/>
+  <rect x="0.5" y="0.5" width="1259" height="519" rx="16" fill="none" stroke="#cbd5e1"/>
+
+  <!-- Header -->
+  <text x="32" y="40" class="title">ipkvm-computer-use Architecture</text>
+  <text x="32" y="60" class="subtitle">Zero-agent hardware Computer Use: Claude computer_toolset_20260801 + CLI Skill + MCP 1.x over isolated kvmd IP-KVM</text>
+
+  <!-- Zone 1: Agent Host (x: 28..696, w=668) -->
+  <rect x="28" y="80" width="668" height="412" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2" filter="url(#shadow)"/>
+  <text x="46" y="103" class="zone">AGENT HOST</text>
+
+  <!-- Front Ends Column (x: 46..268, w=222) -->
+  <g transform="translate(46, 118)">
+    <rect x="0" y="0" width="222" height="92" rx="10" fill="#f8fafc" stroke="#93c5fd" stroke-width="1.4"/>
+    <rect x="12" y="12" width="70" height="20" rx="10" fill="url(#accentBlue)"/>
+    <text x="23" y="25" class="pillText">PRIMARY</text>
+    <text x="12" y="50" class="cardTitle">CLI + Agent Skill</text>
+    <text x="12" y="68" class="mono">ipkvm check|shot|zoom|click</text>
+    <text x="12" y="83" class="cardSub">Zero daemon · SSH jump ready</text>
+  </g>
+
+  <g transform="translate(46, 226)">
+    <rect x="0" y="0" width="222" height="92" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+    <rect x="12" y="12" width="84" height="20" rx="10" fill="#334155"/>
+    <text x="22" y="25" class="pillText">CLAUDE API</text>
+    <text x="12" y="50" class="cardTitle">Toolset Executor</text>
+    <text x="12" y="68" class="mono">computer_toolset_20260801</text>
+    <text x="12" y="83" class="cardSub">17 members · fail-fast batch</text>
+  </g>
+
+  <g transform="translate(46, 334)">
+    <rect x="0" y="0" width="222" height="92" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+    <rect x="12" y="12" width="76" height="20" rx="10" fill="#64748b"/>
+    <text x="22" y="25" class="pillText">OPTIONAL</text>
+    <text x="12" y="50" class="cardTitle">MCP Server (stdio)</text>
+    <text x="12" y="68" class="mono">ipkvm-mcp · MCP 1.x</text>
+    <text x="12" y="83" class="cardSub">Native ImageContent blocks</text>
+  </g>
+
+  <!-- Connectors Front Ends -> ActionEngine -->
+  <line x1="268" y1="164" x2="306" y2="230" stroke="#0284c7" stroke-width="1.8" marker-end="url(#arrowBlue)"/>
+  <line x1="268" y1="272" x2="306" y2="272" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <line x1="268" y1="380" x2="306" y2="314" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- ActionEngine Core Box (x: 312..678, w=366) -->
+  <rect x="312" y="118" width="366" height="354" rx="12" fill="#f1f5f9" stroke="#64748b" stroke-width="1.4"/>
+  <rect x="312" y="118" width="366" height="34" rx="12" fill="#0f172a"/>
+  <rect x="312" y="138" width="366" height="14" fill="#0f172a"/>
+  <text x="328" y="140" font-family="Noto Sans, DejaVu Sans, sans-serif" font-weight="700" font-size="13.5" fill="#ffffff">ActionEngine Core (src/ipkvm_cu)</text>
+
+  <!-- Core sub-cards (width=162 each, gap=14) -->
+  <g transform="translate(326, 164)">
+    <rect x="0" y="0" width="162" height="62" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="12" y="21" class="cardTitle">CoordinateMapper</text>
+    <text x="12" y="38" class="cardSub">Endpoint-aligned W-1</text>
+    <text x="12" y="53" class="mono">HID [-32768, 32767]</text>
+  </g>
+  <g transform="translate(502, 164)">
+    <rect x="0" y="0" width="162" height="62" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="12" y="21" class="cardTitle">VisionEngine</text>
+    <text x="12" y="38" class="cardSub">Budget resize · zoom</text>
+    <text x="12" y="53" class="cardSub">Grid · tile-diff · CV cal</text>
+  </g>
+
+  <g transform="translate(326, 238)">
+    <rect x="0" y="0" width="162" height="62" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="12" y="21" class="cardTitle">TargetStateStore</text>
+    <text x="12" y="38" class="cardSub">flock · WAL pending</text>
+    <text x="12" y="53" class="cardSub">Refcount · 0600 audit</text>
+  </g>
+  <g transform="translate(502, 238)">
+    <rect x="0" y="0" width="162" height="62" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="12" y="21" class="cardTitle">SafetyGuard</text>
+    <text x="12" y="38" class="cardSub">Read-only · host gates</text>
+    <text x="12" y="53" class="cardSub">No blind power retry</text>
+  </g>
+
+  <g transform="translate(326, 312)">
+    <rect x="0" y="0" width="338" height="62" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="12" y="21" class="cardTitle">KeyMapper &amp; Input Validator</text>
+    <text x="12" y="39" class="cardSub">X11 keysyms + OpenAI aliases → 115 kvmd WebCodes</text>
+    <text x="12" y="54" class="cardSub">Strict US ASCII pre-check · chunked wheel [-127, 127]</text>
+  </g>
+
+  <g transform="translate(326, 386)">
+    <rect x="0" y="0" width="338" height="72" rx="8" fill="#ecfeff" stroke="#0891b2" stroke-width="1.3"/>
+    <text x="12" y="21" class="cardTitle">KvmdBackend + SshTunnel</text>
+    <text x="12" y="39" class="cardSub">httpx (trust_env=False, no redirects) · TLS SNI preserved</text>
+    <text x="12" y="56" class="mono">X-KVMD-User / Passwd · capability TTL probe</text>
+  </g>
+
+  <!-- Network Link: Agent Host <-> KVM (gap x: 696..782 = 86px) -->
+  <line x1="664" y1="422" x2="778" y2="422" stroke="#0284c7" stroke-width="2.2" marker-end="url(#arrowBlue)"/>
+  <text x="739" y="408" text-anchor="middle" class="edgeLabel">HTTPS</text>
+  <text x="739" y="440" text-anchor="middle" class="edgeLabel">(SSH jump)</text>
+
+  <!-- Zone 2: Isolated KVM Network (x: 784..996, w=212) -->
+  <rect x="784" y="80" width="212" height="412" rx="14" fill="#ffffff" stroke="#5eead4" stroke-width="1.4" filter="url(#shadow)"/>
+  <text x="802" y="103" class="zone">ISOLATED KVM LAN</text>
+
+  <g transform="translate(800, 122)">
+    <rect x="0" y="0" width="180" height="350" rx="10" fill="#f0fdfa" stroke="#14b8a6" stroke-width="1.3"/>
+    <rect x="14" y="14" width="102" height="22" rx="11" fill="url(#accentTeal)"/>
+    <text x="24" y="29" class="pillText">kvmd IP-KVM</text>
+    <text x="14" y="56" class="cardTitle">PiKVM / One-KVM</text>
+    <text x="14" y="74" class="cardSub">Air-gapped private NIC</text>
+
+    <rect x="14" y="94" width="152" height="52" rx="7" fill="#ffffff" stroke="#99f6e4"/>
+    <text x="24" y="114" class="cardTitle">HDMI Capture</text>
+    <text x="24" y="132" class="mono">ustreamer · 1080p60</text>
+
+    <rect x="14" y="160" width="152" height="52" rx="7" fill="#ffffff" stroke="#99f6e4"/>
+    <text x="24" y="180" class="cardTitle">USB OTG HID</text>
+    <text x="24" y="198" class="cardSub">Abs mouse + keyboard</text>
+
+    <rect x="14" y="226" width="152" height="52" rx="7" fill="#ffffff" stroke="#99f6e4"/>
+    <text x="24" y="246" class="cardTitle">USB OTG MSD</text>
+    <text x="24" y="264" class="cardSub">Virtual CD-ROM / ISO</text>
+
+    <rect x="14" y="292" width="152" height="44" rx="7" fill="#ffffff" stroke="#99f6e4"/>
+    <text x="24" y="311" class="cardTitle">ATX / GPIO Power</text>
+    <text x="24" y="327" class="cardSub">Short · Long · Reset</text>
+  </g>
+
+  <!-- Hardware Links: KVM <-> Target (gap x: 996..1064 = 68px) -->
+  <line x1="1064" y1="242" x2="998" y2="242" stroke="#0d9488" stroke-width="2.2" marker-end="url(#arrowTeal)"/>
+  <text x="1031" y="233" text-anchor="middle" class="edgeLabel">HDMI</text>
+
+  <line x1="996" y1="312" x2="1062" y2="312" stroke="#d97706" stroke-width="2.2" marker-end="url(#arrow)"/>
+  <text x="1030" y="303" text-anchor="middle" class="edgeLabel">USB HID</text>
+  <text x="1030" y="328" text-anchor="middle" class="edgeLabel">&amp; MSD</text>
+
+  <line x1="996" y1="436" x2="1062" y2="436" stroke="#64748b" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arrow)"/>
+  <text x="1030" y="427" text-anchor="middle" class="edgeLabel">Power</text>
+
+  <!-- Zone 3: Physical Target Machine (x: 1066..1234, w=168) -->
+  <rect x="1066" y="80" width="168" height="412" rx="14" fill="#ffffff" stroke="#fdba74" stroke-width="1.4" filter="url(#shadow)"/>
+  <text x="1082" y="103" class="zone">TARGET HOST</text>
+
+  <g transform="translate(1080, 122)">
+    <rect x="0" y="0" width="140" height="350" rx="10" fill="#fff7ed" stroke="#f97316" stroke-width="1.3"/>
+    <rect x="12" y="14" width="96" height="22" rx="11" fill="url(#accentAmber)"/>
+    <text x="22" y="29" class="pillText">ZERO AGENT</text>
+    <text x="12" y="58" class="cardTitle">Physical PC</text>
+    <text x="12" y="76" class="cardSub">No software</text>
+    <text x="12" y="92" class="cardSub">installed on OS</text>
+
+    <rect x="10" y="114" width="120" height="46" rx="7" fill="#ffffff" stroke="#fed7aa"/>
+    <text x="18" y="133" class="cardTitle">BIOS / UEFI</text>
+    <text x="18" y="149" class="cardSub">Boot &amp; setup</text>
+
+    <rect x="10" y="174" width="120" height="46" rx="7" fill="#ffffff" stroke="#fed7aa"/>
+    <text x="18" y="193" class="cardTitle">OS Installer</text>
+    <text x="18" y="209" class="cardSub">Ubuntu / Win</text>
+
+    <rect x="10" y="234" width="120" height="46" rx="7" fill="#ffffff" stroke="#fed7aa"/>
+    <text x="18" y="253" class="cardTitle">Desktop / OOBE</text>
+    <text x="18" y="269" class="cardSub">Login &amp; GUI</text>
+
+    <rect x="10" y="294" width="120" height="42" rx="7" fill="#ffffff" stroke="#fed7aa"/>
+    <text x="18" y="313" class="cardTitle">Air-Gapped</text>
+    <text x="18" y="328" class="cardSub">No target LAN</text>
+  </g>
+</svg>

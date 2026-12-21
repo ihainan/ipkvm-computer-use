@@ -1,16 +1,36 @@
 # ipkvm-computer-use
 
-Hardware-level Computer Use for AI agents over `kvmd`-compatible IP-KVM devices (PiKVM and Python `kvmd`-based One-KVM). Nothing is installed on the controlled target machine.
+[![CI](https://github.com/ihainan/ipkvm-computer-use/actions/workflows/ci.yml/badge.svg)](https://github.com/ihainan/ipkvm-computer-use/actions/workflows/ci.yml)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776ab?logo=python&logoColor=white)](https://www.python.org/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-0d9488)](LICENSE)
+[![Claude Toolset](https://img.shields.io/badge/Claude-computer__toolset__20260801-2563eb)](docs/tools.md)
 
-## Overview
+Hardware-level Computer Use for AI agents over `kvmd`-compatible IP-KVM devices (PiKVM and Python `kvmd`-based One-KVM). Zero software is installed on the controlled machine, enabling full automation across BIOS/UEFI, OS installers, login screens, and air-gapped desktops.
 
-`ipkvm-computer-use` exposes a `kvmd` IP-KVM device as a deterministic Computer Use backend aligned with Anthropic's `computer_toolset_20260801` specification, paired with out-of-band hardware tools (BIOS/UEFI control, virtual media mounting, power control, OCR, and visual pointer calibration).
+## Architecture
 
-The shared `ActionEngine` drives three front ends:
+![ipkvm-computer-use Architecture](docs/assets/architecture.svg)
 
-- **CLI + Agent Skill (`ipkvm`)**: zero-daemon entry point for coding agents (Claude Code, Codex, Antigravity) with cross-process target state/locking and optional SSH jump-host forwarding for isolated KVM subnets.
-- **Claude Toolset Executor (`ipkvm_cu.claude_executor`)**: executes `computer_toolset_20260801` `tool_use` blocks in order, validates `toolset_name == "computer"`, enforces visual token budgets, releases stuck inputs on batch failure, and returns compliant `tool_result` blocks.
-- **MCP Server (`ipkvm-mcp`, optional)**: stdio Model Context Protocol server sharing the same engine and safety guard.
+A single `ActionEngine` powers three interchangeable front ends over the same coordinate math, cross-process lock/WAL state store, and safety guard:
+
+| Interface | Entry Point | Best For | Key Capabilities |
+| --- | --- | --- | --- |
+| **CLI + Agent Skill** | `ipkvm` (`skills/ipkvm-computer-use/SKILL.md`) | Claude Code, Codex, Antigravity | Zero daemon, persistent cross-process locks, optional SSH jump forwarding |
+| **Claude Toolset Executor** | `ipkvm_cu.claude_executor` | Anthropic API agents | Executes all 17 `computer_toolset_20260801` members, fail-fast batch cleanup |
+| **MCP Server** *(optional)* | `ipkvm-mcp` (`mcp>=1.0,<2.0`) | MCP-native desktop clients | Stdio transport returning native `ImageContent` screenshots |
+
+## Visual Coordinate Pipeline
+
+Every coordinate reported on a screenshot or zoomed crop maps deterministically to the target's USB HID absolute range `[-32768, 32767]` using endpoint-aligned `W - 1` / `H - 1` math, active-area letterbox calibration, and tile-diff stability checks.
+
+![Visual Precision Pipeline](docs/assets/vision-pipeline.png)
+
+Key properties verified against live `kvmd` hardware:
+
+- **Token-budget sizing**: enforces `max_long_edge <= 2576` and `ceil(W/28) * ceil(H/28) <= 4784` visual tokens via exact discrete binary search.
+- **Coordinate-preserving zoom**: `ipkvm zoom x0 y0 x1 y1 --grid` upscales small UI controls while keeping grid tick labels in full-screen pixel coordinates.
+- **Dual-cursor-safe calibration**: de-phased 11-point probes detect letterbox/pillarbox margins even when the target OS shows a cursor or sits in BIOS/UEFI.
+- **Fail-safe input & power gates**: cross-process `flock` + WAL recovery releases stuck buttons/keys after crashes; power and virtual-media actions require explicit host-side policy opt-in (`allow_power`, `allow_msd`).
 
 ## Getting Started
 
@@ -22,7 +42,7 @@ uv run ruff check src tests
 uv run pytest
 ```
 
-Store credentials in a `0600` TOML file (never place secrets in shell history or committed files):
+Store credentials in a `0600` TOML file outside any Git repository:
 
 ```toml
 # ~/.config/ipkvm-cu/target.toml (chmod 600)
@@ -42,11 +62,12 @@ allow_power = false
 allow_msd = false
 ```
 
-Run a read-only health check and capture a gridded screenshot into a private directory:
+Run a read-only health check, capture a gridded screenshot, and inspect a tight region:
 
 ```bash
-uv run ipkvm --config ~/.config/ipkvm-cu/target.toml check
-uv run ipkvm --config ~/.config/ipkvm-cu/target.toml shot --grid -o ~/.local/state/ipkvm-cu/screen.png
+uv run ipkvm -c ~/.config/ipkvm-cu/target.toml check
+uv run ipkvm -c ~/.config/ipkvm-cu/target.toml shot --grid -o ~/.local/state/ipkvm-cu/screen.png
+uv run ipkvm -c ~/.config/ipkvm-cu/target.toml zoom 1160 810 1560 970 --grid -o ~/.local/state/ipkvm-cu/zoom.png
 ```
 
 ## Configuration
