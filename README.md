@@ -36,6 +36,21 @@ Key properties verified against live `kvmd` hardware:
 
 Requires Python 3.11+ and `uv`.
 
+Install the CLI globally and add the Agent Skill (for Claude Code, Codex, Antigravity, etc.):
+
+```bash
+uv tool install git+https://github.com/ihainan/ipkvm-computer-use
+npx skills add ihainan/ipkvm-computer-use --skill ipkvm-computer-use
+```
+
+To include the optional MCP stdio server (`ipkvm-mcp`), install with the `mcp` extra:
+
+```bash
+uv tool install "ipkvm-computer-use[mcp] @ git+https://github.com/ihainan/ipkvm-computer-use"
+```
+
+For local development and tests:
+
 ```bash
 uv sync --extra dev
 uv run ruff check src tests
@@ -65,9 +80,9 @@ allow_msd = false
 Run a read-only health check, capture a gridded screenshot, and inspect a tight region:
 
 ```bash
-uv run ipkvm -c ~/.config/ipkvm-cu/target.toml check
-uv run ipkvm -c ~/.config/ipkvm-cu/target.toml shot --grid -o ~/.local/state/ipkvm-cu/screen.png
-uv run ipkvm -c ~/.config/ipkvm-cu/target.toml zoom 1160 810 1560 970 --grid -o ~/.local/state/ipkvm-cu/zoom.png
+ipkvm -c ~/.config/ipkvm-cu/target.toml check
+ipkvm -c ~/.config/ipkvm-cu/target.toml shot --grid -o ~/.local/state/ipkvm-cu/screen.png
+ipkvm -c ~/.config/ipkvm-cu/target.toml zoom 1160 810 1560 970 --grid -o ~/.local/state/ipkvm-cu/zoom.png
 ```
 
 ## Configuration

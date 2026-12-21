@@ -9,12 +9,18 @@ Drive a physical machine via HDMI capture + USB HID using the `ipkvm` CLI (zero 
 
 ## Setup
 
+Install the CLI once if not already on `PATH`:
+
+```bash
+uv tool install git+https://github.com/ihainan/ipkvm-computer-use
+```
+
 Create a `0600` target configuration file (e.g., `~/.config/ipkvm-cu/target.toml`) containing `base_url`, `username`, `password`, TLS settings, optional `ssh_jump`, and safety flags (`read_only`, `allow_power`, `allow_msd`). Never pass passwords on command lines or print secrets in output.
 
 Set the config path once per session:
 
 ```bash
-K="uv run --project /path/to/ipkvm-computer-use ipkvm --config ~/.config/ipkvm-cu/target.toml"
+K="ipkvm --config ~/.config/ipkvm-cu/target.toml"
 ```
 
 ## Standard Operating Loop
