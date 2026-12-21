@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import ssl
 import time
 from typing import Any
@@ -359,13 +360,78 @@ class KvmdBackend:
             return self._cached_caps
         return self.probe_capabilities()
 
+    def _poll_hid_endpoint_online(
+        self,
+        *,
+        need_keyboard: bool = False,
+        need_mouse: bool = False,
+        attempts: int = 8,
+        interval_s: float = 0.05,
+        after_non_idempotent: bool = False,
+    ) -> Capabilities:
+        """Poll /api/hid briefly to avoid racing kvmd's async HID worker thread."""
+        caps: Capabilities | None = None
+        for idx in range(attempts):
+            try:
+                caps = self.probe_capabilities()
+            except TimeoutUnknownError:
+                raise
+            except ProtocolError as exc:
+                if after_non_idempotent and exc.code == "timeout":
+                    raise TimeoutUnknownError(
+                        "Post-action HID readiness probe timed out; target state is unknown."
+                    ) from exc
+                raise
+            if not caps.hid_online:
+                break
+            kb_ok = (not need_keyboard) or caps.keyboard_online
+            mouse_ok = (not need_mouse) or caps.mouse_online
+            if kb_ok and mouse_ok:
+                return caps
+            if idx + 1 < attempts:
+                time.sleep(interval_s)
+        assert caps is not None
+        return caps
+
+    def _wake_keyboard_if_lazy(self) -> None:
+        """Wake post-reboot lazy-online kvmd keyboard with a harmless ShiftLeft tap."""
+        self._request_json(
+            "POST",
+            "/api/hid/events/send_key",
+            params={"key": "ShiftLeft", "state": "true"},
+        )
+        try:
+            self._request_json(
+                "POST",
+                "/api/hid/events/send_key",
+                params={"key": "ShiftLeft", "state": "false"},
+            )
+        except Exception:
+            # Best-effort release attempt before propagating
+            with contextlib.suppress(Exception):
+                self._request_json(
+                    "POST",
+                    "/api/hid/events/send_key",
+                    params={"key": "ShiftLeft", "state": "false"},
+                )
+            raise
+        caps = self._poll_hid_endpoint_online(need_keyboard=True)
+        if not caps.hid_online or not caps.keyboard_online:
+            raise HidOfflineError("Target USB keyboard is offline.")
+
     def _require_hid_ready(
         self,
         *,
         need_keyboard: bool = False,
         need_mouse: bool = False,
         need_abs_mouse: bool = False,
-    ) -> None:
+    ) -> bool:
+        """Validate HID readiness.
+
+        For post-reboot lazy-online kvmd keyboards (hid.online=True, keyboard.online=False),
+        wakes and verifies the keyboard BEFORE returning so real keys/text are never dropped.
+        Returns True when a mouse caller must post-verify after its own move/button report.
+        """
         caps = self._get_fresh_caps()
         if (
             not caps.hid_online
@@ -379,15 +445,35 @@ class KvmdBackend:
             raise HidOfflineError(
                 "Target USB HID is offline: the target may be powered off, asleep, or disconnected."
             )
-        if need_keyboard and not caps.keyboard_online:
-            raise HidOfflineError("Target USB keyboard is offline.")
-        if (need_mouse or need_abs_mouse) and not caps.mouse_online:
-            raise HidOfflineError("Target USB mouse is offline.")
         if need_abs_mouse and not caps.mouse_absolute:
             raise HidOfflineError(
                 f"Target mouse is not in absolute mode (active output={caps.mouse_output!r}); "
                 "absolute coordinate input is refused."
             )
+        if need_keyboard and not caps.keyboard_online:
+            self._wake_keyboard_if_lazy()
+        return bool((need_mouse or need_abs_mouse) and not caps.mouse_online)
+
+    def _confirm_hid_woke(
+        self,
+        *,
+        need_keyboard: bool = False,
+        need_mouse: bool = False,
+        after_non_idempotent: bool = False,
+    ) -> None:
+        caps = self._poll_hid_endpoint_online(
+            need_keyboard=need_keyboard,
+            need_mouse=need_mouse,
+            after_non_idempotent=after_non_idempotent,
+        )
+        if not caps.hid_online:
+            raise HidOfflineError(
+                "Target USB HID is offline: the target may be powered off, asleep, or disconnected."
+            )
+        if need_keyboard and not caps.keyboard_online:
+            raise HidOfflineError("Target USB keyboard is offline.")
+        if need_mouse and not caps.mouse_online:
+            raise HidOfflineError("Target USB mouse is offline.")
 
     def snapshot(self) -> SnapshotFrame:
         resp = self._request("GET", "/api/streamer/snapshot")
@@ -456,7 +542,7 @@ class KvmdBackend:
 
     def move_abs(self, hid_x: int, hid_y: int) -> None:
         self._require_writable("move_abs")
-        self._require_hid_ready(need_abs_mouse=True)
+        verify_mouse = self._require_hid_ready(need_abs_mouse=True)
         if not (HID_MIN <= hid_x <= HID_MAX and HID_MIN <= hid_y <= HID_MAX):
             raise IpkvmError(
                 f"HID coordinate ({hid_x}, {hid_y}) outside [{HID_MIN}, {HID_MAX}]",
@@ -467,10 +553,12 @@ class KvmdBackend:
             "/api/hid/events/send_mouse_move",
             params={"to_x": hid_x, "to_y": hid_y},
         )
+        if verify_mouse:
+            self._confirm_hid_woke(need_mouse=True)
 
     def mouse_button(self, button: str, *, state: bool | None = None) -> None:
         self._require_writable("mouse_button")
-        self._require_hid_ready(need_mouse=True)
+        verify_mouse = self._require_hid_ready(need_mouse=True)
         if button not in {"left", "right", "middle", "up", "down"}:
             raise IpkvmError(f"Unsupported mouse button: {button!r}", code="invalid_button")
         params: dict[str, Any] = {"button": button}
@@ -482,10 +570,12 @@ class KvmdBackend:
             params=params,
             non_idempotent=True,
         )
+        if verify_mouse:
+            self._confirm_hid_woke(need_mouse=True, after_non_idempotent=True)
 
     def mouse_wheel(self, delta_x: int, delta_y: int) -> None:
         self._require_writable("mouse_wheel")
-        self._require_hid_ready(need_mouse=True)
+        verify_mouse = self._require_hid_ready(need_mouse=True)
         rem_x = int(delta_x)
         rem_y = int(delta_y)
         if rem_x == 0 and rem_y == 0:
@@ -509,6 +599,8 @@ class KvmdBackend:
             sent_chunks += 1
             rem_x -= step_x
             rem_y -= step_y
+        if verify_mouse:
+            self._confirm_hid_woke(need_mouse=True, after_non_idempotent=True)
 
     def send_key(self, web_key: str, *, state: bool | None = None, finish: bool = False) -> None:
         self._require_writable("send_key")
@@ -542,7 +634,7 @@ class KvmdBackend:
         self._require_hid_ready(need_keyboard=True)
         if not text:
             return
-        timeout = max(self._target.timeout_s, len(text) * max(delay, 0.01) + 5.0)
+        timeout = max(self._target.timeout_s, len(text) * (max(delay, 0.02) * 4.0 + 0.04) + 10.0)
         self._request_json(
             "POST",
             "/api/hid/print",

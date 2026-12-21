@@ -90,6 +90,33 @@ def test_hid_offline_and_relative_mouse_rejected() -> None:
     finally:
         b2.close()
 
+    # Post-reboot lazy-online endpoints: kvmd reports hid.online=True while
+    # keyboard.online / mouse.online stay False until the first HID report is written.
+    fake_lazy = FakeKvmdTransport(
+        hid_online=True, keyboard_online=False, mouse_online=False, mouse_absolute=True
+    )
+    fake_lazy.lazy_hid_wake = True
+    b3 = KvmdBackend(_target(), transport=fake_lazy)
+    try:
+        b3.send_key("F9", state=True)
+        b3.move_abs(0, 0)
+        assert any(e["op"] == "key" and e["key"] == "F9" for e in fake_lazy.events)
+        assert any(e["op"] == "move" for e in fake_lazy.events)
+        assert fake_lazy.keyboard_online is True
+        assert fake_lazy.mouse_online is True
+    finally:
+        b3.close()
+
+    # Persistently dead keyboard endpoint fails BEFORE print_text sends any text
+    fake_dead_kb = FakeKvmdTransport(hid_online=True, keyboard_online=False, mouse_online=True)
+    b4 = KvmdBackend(_target(), transport=fake_dead_kb)
+    try:
+        with pytest.raises(HidOfflineError):
+            b4.print_text("should-not-partially-send")
+        assert not any(e["op"] == "print" for e in fake_dead_kb.events)
+    finally:
+        b4.close()
+
 
 def test_ocr_checks_language_and_content_type() -> None:
     fake = FakeKvmdTransport(ocr_enabled=True, ocr_langs=["eng"])

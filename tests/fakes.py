@@ -162,6 +162,7 @@ class FakeKvmdTransport(httpx.BaseTransport):
         self.hid_online = hid_online
         self.keyboard_online = hid_online if keyboard_online is None else keyboard_online
         self.mouse_online = hid_online if mouse_online is None else mouse_online
+        self.lazy_hid_wake = False
         self.mouse_absolute = mouse_absolute
         self.ocr_enabled = ocr_enabled
         self.ocr_langs = ocr_langs if ocr_langs is not None else ["eng", "chi_sim"]
@@ -354,6 +355,8 @@ class FakeKvmdTransport(httpx.BaseTransport):
             if not (HID_MIN <= tx <= HID_MAX and HID_MIN <= ty <= HID_MAX):
                 return self._err("ValidatorError", "Mouse move out of range", status_code=400)
             self.cursor_hid = (tx, ty)
+            if self.lazy_hid_wake and self.hid_online:
+                self.mouse_online = True
             self.events.append({"op": "move", "to_x": tx, "to_y": ty})
             self._maybe_post_timeout(path)
             return self._json_resp({"ok": True, "result": {}})
@@ -399,6 +402,8 @@ class FakeKvmdTransport(httpx.BaseTransport):
                 self.held_keys.add(key)
             elif state == "false":
                 self.held_keys.discard(key)
+            if self.lazy_hid_wake and self.hid_online:
+                self.keyboard_online = True
             self.events.append({"op": "key", "key": key, "state": state})
             self._maybe_post_timeout(path)
             return self._json_resp({"ok": True, "result": {}})
